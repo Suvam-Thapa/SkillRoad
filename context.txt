@@ -1,0 +1,260 @@
+# SkillRoad Website Explanation
+
+## Overview
+SkillRoad is a comprehensive learning platform that helps users follow structured roadmaps to master in-demand tech skills and advance their careers. The website uses React with TypeScript, Tailwind CSS for styling, and Supabase for authentication and database operations.
+
+## File Structure and Functionality
+
+### Main Entry Point Files
+
+#### main.tsx
+This is the main entry point of the React application. It:
+- Uses `createRoot` from React DOM to render the app into the root element
+- Wraps the entire application with providers for authentication, theme, and routing
+- Uses `StrictMode` for development to help find bugs
+- Sets up `BrowserRouter` for client-side routing
+- Wraps the app with `AuthProvider` and `ThemeProvider` to provide global state
+
+#### App.tsx
+This is the main application component that:
+- Defines all the routes for the application using React Router
+- Creates protected routes that require authentication
+- Sets up different pages for home, login, signup, roadmaps, project ideas, and profile
+- Uses a `ProtectedRoute` component to restrict access to authenticated users only
+
+### Context Files
+
+#### AuthContext.tsx
+This file manages user authentication state throughout the application:
+- Creates a React context (`AuthContext`) to share authentication data globally
+- Manages the user state (logged in user information)
+- Provides methods for signing up, signing in, signing out, and updating user profile
+- Uses Supabase for authentication services
+- Automatically listens for auth state changes to keep the user session synchronized
+- Exports a `useAuth` hook for components to access authentication functions
+
+#### ThemeContext.tsx
+This file manages the theme state (light/dark mode) throughout the application:
+- Creates a React context (`ThemeContext`) to share theme data globally
+- Defines Everforest color palettes for both light and dark themes
+- Manages the current theme state (either 'light' or 'dark')
+- Provides a `toggleTheme` function to switch between themes
+- Saves the user's theme preference to localStorage
+- Applies the theme to the document root element
+- Exports a `useTheme` hook for components to access theme functions
+
+### Lib Files
+
+#### supabaseClient.ts
+This file creates and exports a Supabase client instance:
+- Imports `createClient` from the Supabase JavaScript library
+- Retrieves Supabase URL and API key from environment variables
+- Creates a Supabase client instance with these credentials
+- Exports the client for use throughout the application
+- Includes error handling to ensure environment variables are properly set
+
+### Components
+
+#### Header.tsx
+This component creates the navigation header for the website:
+- Displays navigation links (Roadmaps, Project Ideas)
+- Shows authentication controls (Login/Signup or Profile/Logout based on auth status)
+- Implements a responsive design with both desktop and mobile layouts
+- Includes a mobile menu that slides in on smaller screens
+- Implements a scroll effect that adds shadow when scrolling
+- Contains the theme toggle button
+- Displays the user's profile information when logged in
+
+#### HomePage.tsx
+This is the main landing page of the application:
+- Displays a hero section with a welcome message
+- Shows role-based roadmaps (Frontend Developer, Backend Developer, etc.)
+- Shows skill-based roadmaps (JavaScript, Python, React, etc.)
+- Displays project ideas
+- Uses intersection observers for scroll animations
+- Implements responsive design that adapts to different screen sizes
+- Contains navigation buttons to other sections of the site
+
+#### RoadmapPage.tsx
+This page displays various learning roadmaps:
+- Allows filtering of roadmaps by category
+- Shows role-based roadmaps (Frontend Developer, Backend Developer, etc.)
+- Shows skill-based roadmaps (JavaScript, Python, React, etc.)
+- Shows best practices roadmaps
+- Implements a sidebar for category filtering
+- Responsive grid layout for roadmap cards
+
+#### FrontendRoadmapPage.tsx
+This page provides a detailed frontend development learning path:
+- Shows an introduction to frontend development
+- Lists required skills and technologies
+- Displays a progress tracking system
+- Shows learning resources with videos, documentation, and practice links
+- Allows users to mark topics as completed when logged in
+- Organizes content into collapsible sections
+- Shows related project ideas
+
+#### Other Roadmap Pages
+Similar to FrontendRoadmapPage, there are specialized pages for:
+- BackendRoadmapPage.tsx
+- DevOpsRoadmapPage.tsx
+- MobileRoadmapPage.tsx
+- FullStackRoadmapPage.tsx
+
+#### ProjectIdeasPage.tsx
+This page displays various project ideas for learning:
+- Allows filtering of projects by category
+- Groups projects by difficulty level (Beginner, Intermediate, Advanced)
+- Implements a sidebar for category filtering
+- Responsive grid layout for project cards
+
+#### LoginPage.tsx and SignupPage.tsx
+These components handle user authentication:
+- Provide forms for logging in and signing up
+- Validate user input
+- Handle authentication with Supabase
+- Display error messages
+
+#### ProfilePage.tsx
+This component displays user profile information:
+- Shows user details
+- Allows updating profile information
+- May include profile picture functionality
+
+#### ThemeToggle.tsx
+This component provides a toggle for switching between light and dark themes:
+- Uses the `useTheme` hook to access theme functions
+- Shows appropriate icon based on current theme
+- Toggles theme when clicked
+
+### Hook
+
+#### useOnScreen.ts
+This custom React hook detects when an element becomes visible on the screen:
+- Uses the `IntersectionObserver` API to detect when an element enters the viewport
+- Accepts options to customize the intersection detection (threshold, root margin, etc.)
+- Returns a ref to attach to the element to observe and a boolean indicating visibility
+- Uses `useRef` to create a reference to the DOM element
+- Uses `useState` to track whether the element is intersecting
+- Uses `useEffect` to set up and clean up the IntersectionObserver
+- Helps trigger animations when elements come into view
+
+### CSS Styling and Theming System
+
+#### index.css
+This file defines the styling and theming system:
+
+1. **Tailwind CSS Integration**: The file imports Tailwind CSS for utility classes
+
+2. **Custom Containers**: Defines two container utilities:
+   - `container`: Max width of 830px with horizontal padding
+   - `container-lg`: Max width of 968px with horizontal padding
+
+3. **Custom Font**: Defines a class for the Balsamiq Sans font used throughout the site
+
+4. **Everforest Theme Variables**: Defines CSS custom properties for the Everforest color palette:
+   - Light theme variables (default)
+   - Dark theme variables (applied when `data-theme="dark"` is set on the root element)
+
+5. **Theme-Specific Classes**: Creates utility classes that use the theme variables:
+   - Background color classes (`.theme-bg0`, `.theme-bg1`, etc.)
+   - Text color classes (`.theme-textfg`, `.theme-textgrey1`, etc.)
+   - Border color classes (`.theme-border-grey0`)
+   - Button styling classes (`.theme-btn-blue`, `.theme-btn-orange`)
+   - Gradient classes (`.theme-bg-gradient`, `.theme-bg-gradient-hero`)
+
+6. **Animations**: Defines CSS animations for fade-in and slide-up effects used throughout the site
+
+7. **Enhanced Button Effects**: Adds hover animations that lift buttons slightly when hovered
+
+## React Concepts Used
+
+### useState
+- A React Hook that allows functional components to have state
+- Returns a state variable and a function to update it
+- Used throughout the application to manage component-specific state
+- Example: `const [user, setUser] = useState(null);` in AuthContext
+
+### useEffect
+- A React Hook that allows performing side effects in functional components
+- Runs after render and can optionally clean up before the component unmounts
+- Used for data fetching, subscriptions, and manual DOM manipulation
+- Example: Loading user session and setting up auth listeners in AuthContext
+
+### useContext
+- A React Hook that allows consuming values from a React context
+- Used to access global state managed by context providers
+- Example: `const { user, signOut } = useAuth();` uses the AuthContext
+
+### useRef
+- A React Hook that returns a mutable ref object whose `.current` property is initialized to the passed argument
+- Used to access DOM elements directly or to persist values between renders
+- Example: Used in useOnScreen hook to get a reference to the observed element
+
+### useCallback
+- A React Hook that returns a memoized callback
+- Used to prevent unnecessary re-renders of child components
+- (Not explicitly seen in the code samples but commonly used in React applications)
+
+### useMemo
+- A React Hook that returns a memoized value
+- Used to optimize expensive calculations
+- (Not explicitly seen in the code samples but commonly used in React applications)
+
+## React Router Concepts
+
+### Routes and Route
+- `Routes` is a container for route definitions that renders the first matching route
+- `Route` defines a mapping between a URL path and a component to render
+- Used in App.tsx to define all the different pages of the application
+
+### Link
+- A component that creates navigable links without causing a full page refresh
+- Used throughout the application to navigate between different pages
+- Example: `<Link to="/roadmaps">Roadmaps</Link>`
+
+### useNavigate
+- A hook that returns a function to programmatically navigate to different routes
+- Used in components to navigate based on user actions
+- Example: `const navigate = useNavigate(); navigate('/roadmaps/frontend');`
+
+### useParams
+- A hook that returns an object of URL parameters
+- Used in route components to access dynamic parts of the URL
+- Example: `const { roadmapType } = useParams();` to get the roadmap type from the URL
+
+### useLocation
+- A hook that returns the current location object
+- Used to access the current URL path and other location information
+- Example: Used in Header component to highlight the active navigation item
+
+## Supabase Integration and Database Operations
+
+### Client Setup
+- The application uses Supabase as a backend service for authentication, database, and storage
+- The `supabaseClient.ts` file creates a client instance using environment variables
+- This client is used throughout the application to interact with Supabase services
+
+### Authentication
+- Supabase authentication is implemented in the AuthContext
+- Provides email/password authentication
+- Handles user registration (signUp), login (signIn), and logout (signOut)
+- Automatically persists user sessions and handles auth state changes
+- Updates user profile information with additional metadata like name
+
+### Database Operations
+- The application uses Supabase's database to store and retrieve data
+- FrontendRoadmapPage fetches roadmap data from 'roadmap_sections' and 'learning_resources' tables
+- Progress tracking is implemented using the 'user_progress' table
+- A database function 'update_user_topic_progress' is used to safely update topic completion status
+
+### Storage Operations
+- Profile pictures are stored using Supabase Storage
+- The application handles uploading and retrieving user avatars
+
+### Real-time Features
+- The application listens for authentication state changes using Supabase's auth listeners
+- This ensures the UI stays synchronized with the user's authentication status
+
+## Summary
+The website overall follows a modern React architecture with proper state management, routing, theming, and backend integration. It uses React Context for global state management, React Router for navigation, and Supabase for authentication and data persistence.

@@ -1,0 +1,270 @@
+@import "tailwindcss";
+
+@utility container {
+	@apply mx-auto max-w-[830px]! px-4;
+}
+
+@utility container-lg {
+	@apply mx-auto max-w-[968px]! px-4;
+}
+
+/* Custom font classes */
+.font-balsamiq {
+  font-family: "Balsamiq Sans", cursive;
+}
+
+/* Define CSS custom properties for Everforest theme */
+:root {
+  --bg-dim: #F2EFDF;
+  --bg0: #FFFBEF;
+  --bg1: #F8F5E4;
+  --bg2: #F2EFDF;
+  --bg3: #EDEADA;
+  --bg4: #E8E5D5;
+  --bg5: #BEC5B2;
+  --bg-red: #FFE7DE;
+  --bg-yellow: #FEF2D5;
+  --bg-green: #F3F5D9;
+  --bg-blue: #ECF5ED;
+  --bg-purple: #FCECED;
+  --bg-visual: #F0F2D4;
+  --fg: #5C6A72;
+  --red: #F85552;
+  --yellow: #DFA000;
+  --green: #8DA101;
+  --blue: #3A94C5;
+  --purple: #DF69BA;
+  --aqua: #35A77C;
+  --orange: #F57D26;
+  --grey0: #A6B0A0;
+  --grey1: #939F91;
+  --grey2: #829181;
+  --statusline1: #93B259;
+  --statusline2: #708089;
+  --statusline3: #E66868;
+}
+
+/* Dark theme variables */
+[data-theme="dark"] {
+  --bg-dim: #1E2326;
+  --bg0: #272E33;
+  --bg1: #2E383C;
+  --bg2: #374145;
+  --bg3: #414850;
+  --bg4: #495156;
+  --bg5: #4F5B58;
+  --bg-red: #493840;
+  --bg-yellow: #45443C;
+  --bg-green: #3C4841;
+  --bg-blue: #384855;
+  --bg-purple: #463F48;
+  --bg-visual: #4C3743;
+  --fg: #D3C6AA;
+  --red: #E67E80;
+  --yellow: #DBBC7F;
+  --green: #A7C080;
+  --blue: #7FBBB3;
+  --purple: #D699B6;
+  --aqua: #83C092;
+  --orange: #E69875;
+  --grey0: #7A8478;
+  --grey1: #859289;
+  --grey2: #9DA9A0;
+  --statusline1: #A7C080;
+  --statusline2: #D3C6AA;
+  --statusline3: #E67E80;
+}
+
+/* Apply theme to body */
+body {
+  background-color: var(--bg0);
+  color: var(--fg);
+}
+
+/* Theme-specific classes */
+.theme-bg0 {
+  background-color: var(--bg0);
+}
+.theme-bg1 {
+  background-color: var(--bg1);
+}
+.theme-textfg {
+  color: var(--fg);
+}
+.theme-textgrey1 {
+  color: var(--grey1);
+}
+.theme-hover-textaqua:hover {
+  color: var(--aqua);
+}
+.theme-border-grey0 {
+  border-color: var(--grey0);
+}
+.theme-bg2 {
+  background-color: var(--bg2);
+}
+.theme-btn-blue {
+  background-color: var(--blue);
+  color: var(--bg0);
+}
+.theme-btn-blue:hover {
+  background-color: var(--aqua);
+}
+.theme-btn-orange {
+  background-color: var(--red);
+  color: var(--bg0);
+}
+.theme-btn-orange:hover {
+  background-color: var(--orange);
+}
+.theme-bg-green {
+  background-color: var(--green);
+}
+.theme-text-bg0 {
+  color: var(--bg0);
+}
+.theme-bg-yellow {
+  background-color: var(--yellow);
+}
+.theme-bg-red {
+  background-color: var(--red);
+}
+.theme-bg-blue {
+  background-color: var(--blue);
+}
+.theme-text-aqua {
+  color: var(--aqua);
+}
+.theme-text-blue-500 {
+  color: var(--blue);
+}
+.theme-bg-gradient {
+  background: linear-gradient(135deg, var(--green), var(--blue));
+}
+[data-theme="dark"] .theme-bg-gradient {
+  background: linear-gradient(135deg, var(--blue), var(--green));
+}
+.theme-icon-color {
+  color: var(--fg);
+}
+.theme-hover-bg-grey0:hover {
+  background-color: var(--grey0);
+}
+.theme-bg-gradient-alt {
+  background: linear-gradient(135deg, var(--aqua), var(--green));
+}
+[data-theme="dark"] .theme-bg-gradient-alt {
+  background: linear-gradient(135deg, var(--blue), var(--aqua));
+}
+.theme-bg-gradient-hero {
+  background: linear-gradient(to right, var(--green), var(--blue));
+}
+[data-theme="dark"] .theme-bg-gradient-hero {
+  background: linear-gradient(to right, var(--aqua), var(--purple));
+}
+.theme-text-hero-heading {
+  color: var(--bg0);
+}
+[data-theme="dark"] .theme-text-hero-heading {
+  color: var(--bg0);
+}
+.theme-text-hero-subheading {
+  color: var(--bg2);
+}
+[data-theme="dark"] .theme-text-hero-subheading {
+  color: var(--bg2);
+}
+
+/* Animations */
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes slideUp {
+  from {
+    opacity: 0;
+    transform: translateY(30px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-fadeIn {
+  animation: fadeIn 0.8s ease-out forwards;
+  opacity: 0;
+}
+
+.animate-slideUp {
+  animation: slideUp 0.6s ease-out forwards;
+  opacity: 0;
+}
+
+/* Enhanced animations for better visibility in both themes */
+[data-theme="dark"] .animate-fadeIn,
+[data-theme="light"] .animate-fadeIn {
+  animation: fadeIn 0.8s ease-out forwards;
+  opacity: 0;
+}
+
+[data-theme="dark"] .animate-slideUp,
+[data-theme="light"] .animate-slideUp {
+  animation: slideUp 0.6s ease-out forwards;
+  opacity: 0;
+}
+
+/* Enhanced button hover animations */
+.button-enhanced {
+  transition: all 0.3s ease;
+  transform: translateY(0);
+}
+
+.button-enhanced:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+}
+
+[data-theme="dark"] .button-enhanced:hover {
+  box-shadow: 0 10px 20px rgba(0, 0, 0, 0.3);
+}
+
+/* Intersection Observer based animations for better performance */
+.animate-on-scroll {
+  opacity: 0;
+  transform: translateY(20px);
+  transition: opacity 0.6s ease-out, transform 0.6s ease-out;
+}
+
+.animate-on-scroll.animate-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.delay-100 {
+  animation-delay: 0.1s;
+}
+.theme-skill-btn {
+  background-color: var(--bg2);
+  color: var(--fg);
+}
+.theme-skill-btn-orange {
+  background-color: var(--bg2);
+  color: var(--fg);
+}
+.theme-skill-btn-orange:hover {
+  background-color: var(--grey1);
+}
+[data-theme="dark"] .theme-skill-btn-orange {
+  background-color: var(--bg2);
+  color: var(--fg);
+}
+[data-theme="dark"] .theme-skill-btn-orange:hover {
+  background-color: var(--grey0);
+}
+

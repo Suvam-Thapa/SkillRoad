@@ -1,0 +1,73 @@
+/** @type {import('tailwindcss').Config} */
+export default {
+  content: [
+    "./index.html",
+    "./src/**/*.{js,ts,jsx,tsx}",
+  ],
+  theme: {
+    extend: {
+      colors: {
+        // Everforest Dark Theme Colors
+        'bg-dim': '#1E2326',
+        'bg0': '#272E33',
+        'bg1': '#2E383C',
+        'bg2': '#374145',
+        'bg3': '#414850',
+        'bg4': '#495156',
+        'bg5': '#4F5B58',
+        'bg-red': '#493840',
+        'bg-yellow': '#45443C',
+        'bg-green': '#3C4841',
+        'bg-blue': '#384855',
+        'bg-purple': '#463F48',
+        'bg-visual': '#4C3743',
+        'fg': '#D3C6AA',
+        'red': '#E67E80',
+        'yellow': '#DBBC7F',
+        'green': '#A7C080',
+        'blue': '#7FBBB3',
+        'purple': '#D699B6',
+        'aqua': '#83C092',
+        'orange': '#E69875',
+        'grey0': '#7A8478',
+        'grey1': '#859289',
+        'grey2': '#9DA9A0',
+        'statusline1': '#A7C080',
+        'statusline2': '#D3C6AA',
+        'statusline3': '#E67E80',
+
+        // Everforest Light Theme Colors
+        'light-bg-dim': '#F2EFDF',
+        'light-bg0': '#FFFBEF',
+        'light-bg1': '#F8F5E4',
+        'light-bg2': '#F2EFDF',
+        'light-bg3': '#EDEADA',
+        'light-bg4': '#E8E5D5',
+        'light-bg5': '#BEC5B2',
+        'light-bg-red': '#FFE7DE',
+        'light-bg-yellow': '#FEF2D5',
+        'light-bg-green': '#F3F5D9',
+        'light-bg-blue': '#ECF5ED',
+        'light-bg-purple': '#FCECED',
+        'light-bg-visual': '#F0F2D4',
+        'light-fg': '#5C6A72',
+        'light-red': '#F85552',
+        'light-yellow': '#DFA000',
+        'light-green': '#8DA101',
+        'light-blue': '#3A94C5',
+        'light-purple': '#DF69BA',
+        'light-aqua': '#35A77C',
+        'light-orange': '#F57D26',
+        'light-grey0': '#A6B0A0',
+        'light-grey1': '#939F91',
+        'light-grey2': '#829181',
+        'light-statusline1': '#93B259',
+        'light-statusline2': '#708089',
+        'light-statusline3': '#E66868',
+      }
+    },
+  },
+  plugins: [],
+  // Use data-theme attribute for dark mode
+  darkMode: 'class', // This might not work in v4, so we'll rely on our CSS approach
+}
