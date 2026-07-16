@@ -1,90 +1,114 @@
-# Skillroad Database Scripts
+# SkillRoad Database Schema
 
-This directory contains SQL scripts to help populate your Skillroad application with various roadmaps and learning resources.
+This directory contains the **single source of truth** for the SkillRoad application database schema.
 
-## Available Scripts
+## Files
 
-### 1. `add_skill_based_roadmaps_corrected.sql`
-Adds the following skill-based roadmaps:
-- JavaScript
-- Python
-- React
-- Node.js
-
-Each roadmap includes sections and learning resources with:
-- Title
-- YouTube video links
-- Documentation links
-- MDN links (where applicable)
-- Difficulty levels
-- Positions for proper ordering
-
-### 2. `add_more_skill_based_roadmaps.sql`
-Adds the following additional skill-based roadmaps:
-- Docker
-- AWS
-- TypeScript
-- MySQL
-
-### 3. `add_even_more_skill_based_roadmaps.sql`
-Adds the following additional skill-based roadmaps:
-- Kubernetes
-- GraphQL
-- MongoDB
-- Git
-
-### 4. `add_role_based_roadmaps.sql`
-Adds the following role-based roadmaps:
-- Full Stack Developer
-- UI/UX Designer
-- Data Scientist
-- Game Developer
-
-### 5. `add_more_role_based_roadmaps.sql`
-Adds the following additional role-based roadmaps:
-- Security Engineer
-- AI/ML Engineer
-- Blockchain Developer
-
-### 6. `add_frontend_backend_roadmaps.sql`
-Adds the following role-based roadmaps:
-- Frontend Developer
-- Backend Developer
-
-### 7. `progress_tracking_fixes.sql`
-Contains database functions and triggers to:
-- Automatically clean up user_progress records when learning_resources are deleted
-- Clean up orphaned user_progress records
-- Recalculate user progress for specific roadmaps
-- Get all learning resources for a roadmap with user completion status
-
-### 8. `cleanup_orphaned_records.sql`
-Contains a function to clean up any existing orphaned user_progress records that reference non-existent learning_resources.
-
-### 9. `update_roadmap_slugs.sql`
-Contains SQL commands to update roadmap slugs to ensure consistency between frontend navigation and database records.
+- **`consolidated_schema.sql`** - Complete database schema including all tables, functions, triggers, RLS policies, indexes, and sample data.
 
 ## How to Use
 
-### Adding New Roadmaps
-1. Connect to your Supabase database using the SQL Editor
-2. Copy and paste the contents of any of the `add_*_roadmaps.sql` files
-3. Execute the script to add the roadmaps to your database
+### Fresh Setup (New Supabase Project)
 
-### Setting Up Progress Tracking Fixes
-1. Run the `progress_tracking_fixes.sql` script to add the necessary functions and triggers
-2. Run the `cleanup_orphaned_records.sql` script to clean up any existing orphaned records
+1. Go to your Supabase Dashboard → SQL Editor
+2. Copy the entire contents of `consolidated_schema.sql`
+3. Paste and execute in the SQL Editor
+4. This will create:
+   - All tables: `roadmaps`, `roadmap_sections`, `learning_resources`, `user_progress`, `admin_users`
+   - All indexes for performance
+   - All Row Level Security (RLS) policies
+   - All PostgreSQL functions and triggers
+   - Sample data for 5 roadmaps (Frontend, Backend, DevOps, Mobile, Full Stack)
 
-### Notes
-- The scripts use Common Table Expressions (CTEs) and the `RETURNING` clause which are supported by PostgreSQL
-- All roadmaps are set to `published = true` so they will be visible to users immediately
-- The difficulty levels used are: 'beginner', 'intermediate', 'advanced'
-- All YouTube links are from popular educational channels
-- All documentation links point to official documentation or MDN resources
+### Adding Admin Users
 
-## Customization
-You can modify these scripts to:
-- Change the difficulty levels of resources
-- Update YouTube or documentation links
-- Add more sections to existing roadmaps
-- Create additional roadmaps by following the same pattern
+After creating your first user account through the app, run this in SQL Editor:
+
+```sql
+-- Find your user ID
+SELECT id, email FROM auth.users WHERE email = 'your-email@example.com';
+
+-- Add as admin (replace with actual user ID)
+INSERT INTO admin_users (user_id) VALUES ('USER_ID_HERE');
+```
+
+Or use the server-side function (requires service role key):
+```sql
+SELECT add_admin('USER_ID_HERE');
+```
+
+### Updating Existing Database
+
+If you have an existing database, you can run the schema incrementally. The script uses `CREATE TABLE IF NOT EXISTS`, `CREATE OR REPLACE FUNCTION`, and `DROP POLICY IF EXISTS` so it's safe to re-run.
+
+**Note:** The sample data `DO $$` blocks will fail on duplicate key if re-run. Remove or comment out the sample data sections (lines 265-608) when updating an existing database.
+
+## Schema Overview
+
+### Tables
+
+| Table | Purpose |
+|-------|---------|
+| `roadmaps` | Main roadmap definitions (title, slug, category, difficulty, metadata) |
+| `roadmap_sections` | Sections within a roadmap (ordered by position) |
+| `learning_resources` | Individual learning resources (YouTube, docs, MDN, difficulty) |
+| `user_progress` | User completion status per resource (topic_id references learning_resources.id) |
+| `admin_users` | Maps Supabase auth users to admin role |
+
+### Key Functions
+
+| Function | Purpose |
+|----------|---------|
+| `update_updated_at_column()` | Trigger function to auto-update `updated_at` timestamp |
+| `update_user_topic_progress()` | Upsert user progress (used by RPC) |
+| `is_current_user_admin()` | Check if current user is admin (used in RLS policies) |
+| `add_admin(user_id)` | Add admin (service role only) |
+| `remove_admin(user_id)` | Remove admin (service role only) |
+| `cleanup_orphaned_user_progress_records()` | Clean progress for deleted resources |
+
+### RLS Policies
+
+All tables have Row Level Security enabled:
+
+- **user_progress**: Users can only CRUD their own records
+- **roadmaps**: Public/anon can read published; admins can manage all
+- **roadmap_sections**: Public/anon can read; admins can manage
+- **learning_resources**: Public/anon can read; admins can manage
+- **admin_users**: Service role manages; users can check own status
+
+## Sample Data
+
+The schema includes 5 complete roadmaps with sections and resources:
+
+1. **Frontend Developer** (frontend) - 4 sections, 24 resources
+2. **Backend Developer** (backend) - 4 sections, 16 resources
+3. **DevOps Engineer** (devops) - 4 sections, 13 resources
+4. **Mobile Developer** (mobile) - 4 sections, 15 resources
+5. **Full Stack Developer** (fullstack) - 4 sections, 16 resources
+
+Each resource includes:
+- YouTube tutorial link
+- Official documentation link
+- MDN link (where applicable)
+- Difficulty level (beginner/intermediate/advanced)
+- Position ordering
+
+## Environment Variables Required
+
+```env
+VITE_SUPABASE_URL=your_project_url
+VITE_SUPABASE_PUBLISHABLE_KEY=your_anon_key
+
+# For server-side admin functions (adminManagement.ts):
+SUPABASE_URL=your_project_url
+SUPABASE_SERVICE_ROLE_KEY=your_service_role_key
+```
+
+## Verification
+
+After running the schema, verify in Supabase Dashboard:
+
+1. **Table Editor** → Check all 5 tables exist with correct columns
+2. **Authentication** → Policies → Verify RLS policies on each table
+3. **Database** → Functions → Verify 6 functions exist
+4. **Table Editor** → roadmaps → Should see 5 sample roadmaps
