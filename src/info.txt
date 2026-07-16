@@ -1,0 +1,438 @@
+================================================================================
+SKILLROAD - COMPREHENSIVE PROJECT DOCUMENTATION
+================================================================================
+
+PROJECT OVERVIEW
+----------------
+SkillRoad is a modern React-based developer roadmap application built with Vite,
+TypeScript, React 19, React Router v7, Tailwind CSS v4, and Supabase as the
+backend/database. It provides interactive learning roadmaps for various developer
+career paths with progress tracking, admin management, and dark/light theme support.
+
+TECH STACK
+----------
+- Framework: React 19 + TypeScript
+- Build Tool: Vite 7
+- Routing: React Router DOM v7
+- Styling: Tailwind CSS v4 + Custom Everforest Theme
+- Database: Supabase (PostgreSQL)
+- Auth: Supabase Auth (Email/Password)
+- Charts/Flow: React Flow v11 + Dagre for layout
+- Icons: Custom SVG + Lucide React (via components)
+- Fonts: Balsamiq Sans (Google Fonts)
+- State Management: React Context + Hooks
+- Auth Provider: Supabase Auth
+
+PROJECT STRUCTURE
+-----------------
+src/
+├── components/           # React components
+│   ├── AdminPage.tsx           # Admin dashboard with stats
+│   ├── AddNewRoadmapPage.tsx   # Create new roadmap form
+│   ├── EditRoadmapPage.tsx     # Edit existing roadmap
+│   ├── Footer.tsx              # Site footer
+│   ├── ForgotPasswordPage.tsx  # Password reset request
+│   ├── FullStackRoadmapPage.tsx # Fullstack roadmap (legacy)
+│   ├── GenericRoadmapPage.tsx  # Dynamic roadmap from DB
+│   ├── Header.tsx              # Navigation header with auth/admin
+│   ├── HomePage.tsx            # Landing page
+│   ├── LoginPage.tsx           # User login
+│   ├── ManageNodesPage.tsx     # Admin: manage sections/resources
+│   ├── ManageRoadmapsPage.tsx  # Admin: list/manage roadmaps
+│   ├── PersonalPortfolioProjectPage.tsx # Portfolio project page
+│   ├── ProfilePage.tsx         # User profile with progress
+│   ├── ProjectIdeasPage.tsx    # Project ideas page
+│   ├── ResetPasswordPage.tsx   # Password reset form
+│   ├── RoadmapFlow.tsx         # Interactive flow diagram (React Flow)
+│   ├── RoadmapNode.tsx         # Custom node component for React Flow
+│   ├── RoadmapPage.tsx         # Roadmap listing page
+│   ├── SignupPage.tsx          # User registration
+│   └── ThemeToggle.tsx         # Dark/light theme switcher
+├── context/
+│   ├── AuthContext.tsx    # Authentication state & methods
+│   └── ThemeContext.tsx   # Theme state (Everforest dark/light)
+├── hooks/
+│   └── useOnScreen.ts     # IntersectionObserver hook
+├── lib/
+│   ├── adminManagement.ts  # Server-side admin functions (service role)
+│   ├── adminService.ts     # Client-side admin stats/operations
+│   ├── auth.ts             # Auth helper functions
+│   ├── mockAdminAPI.ts     # Mock API for demo
+│   └── supabaseClient.ts   # Supabase client initialization
+├── App.tsx                 # Main app with routing
+├── index.css               # Tailwind + Everforest CSS variables
+├── main.tsx                # App entry point
+├── vite-env.d.ts           # Vite TypeScript declarations
+└── info.txt                # This file
+
+database/
+└── consolidated_schema.sql  # Single source of truth for DB schema
+
+Key Config Files:
+- package.json: Dependencies & scripts
+- tsconfig.json: TypeScript config (project references)
+- vite.config.ts: Vite config with React + Tailwind plugins
+- tailwind.config.js: Tailwind configuration
+- eslint.config.js: ESLint configuration
+- .env: Environment variables (VITE_SUPABASE_URL, VITE_SUPABASE_PUBLISHABLE_KEY)
+
+DATABASE SCHEMA (Supabase PostgreSQL)
+-------------------------------------
+The database is fully defined in database/consolidated_schema.sql.
+Key tables and their purposes:
+
+1. roadmaps
+   - Core roadmap metadata
+   - Fields: id, title, slug (unique), category, difficulty, prerequisites[],
+     published, position, subtitle, introduction_title, introduction_content[],
+     required_skills[], technologies_to_learn[], project_suggestions (JSONB),
+     created_at, updated_at
+   - RLS: Public read on published; admin full access
+
+2. roadmap_sections
+   - Sections within a roadmap (e.g., "HTML & CSS", "JavaScript")
+   - Fields: id, roadmap_id (FK), title, description, position, created_at, updated_at
+   - RLS: Public read; admin full access
+
+3. learning_resources
+   - Individual learning topics/resources within sections
+   - Fields: id, section_id (FK), title, youtube_url, documentation_url,
+     mdn_url, practice_url, position, difficulty_level, created_at, updated_at
+   - RLS: Public read; admin full access
+
+4. user_progress
+   - Tracks user completion of learning resources
+   - Fields: id, user_id (FK auth.users), topic_id (FK learning_resources),
+     roadmap_type, completed, created_at, updated_at
+   - Unique constraint: (user_id, topic_id, roadmap_type)
+   - RLS: Users can only CRUD their own progress
+   - Function: update_user_topic_progress() for upsert
+
+5. admin_users
+   - Maps auth users to admin role
+   - Fields: id, user_id (FK auth.users, unique), created_at
+   - RLS: Service role full access; users can check own status
+   - Functions: is_current_user_admin(), add_admin(), remove_admin()
+
+Database Functions:
+- update_updated_at_column(): Trigger function for updated_at
+- update_user_topic_progress(user_id, topic_id, completed, roadmap_type): Upsert progress
+- is_current_user_admin(): Check if current user is admin
+- add_admin(user_id): Add admin (service role only)
+- remove_admin(user_id): Remove admin (service role only)
+- cleanup_orphaned_user_progress_records(): Clean up orphaned progress
+
+Indexes:
+- idx_user_progress_user_roadmap, idx_user_progress_user_topic
+- idx_roadmaps_category, idx_roadmaps_slug, idx_roadmaps_published
+- idx_roadmap_sections_roadmap, idx_learning_resources_section
+
+Row Level Security (RLS):
+All tables have RLS enabled with policies for:
+- Authenticated users: read own data, write own data
+- Anonymous users: read published roadmaps, sections, resources
+- Admin users (via admin_users table): full CRUD on content tables
+- Service role: full access to admin_users
+
+Sample Data:
+The schema includes DO blocks that insert 5 complete roadmaps with sections
+and resources:
+- Frontend Developer (frontend)
+- Backend Developer (backend)
+- DevOps Engineer (devops)
+- Mobile Developer (mobile)
+- Full Stack Developer (fullstack)
+
+Each has 4 sections with 5-7 resources each, with YouTube, docs, MDN links.
+
+AUTHENTICATION & AUTHORIZATION
+------------------------------
+AuthContext.tsx provides:
+- user: Current Supabase user object
+- isAdmin: Boolean (checked via admin_users table)
+- adminStatusChecked: Loading state for admin check
+- signUp(email, password, name): Register new user
+- signIn(email, password): Login
+- signOut(): Logout
+- updateUser(name): Update display name
+- updateProfile(data): Update user metadata (avatar, etc.)
+
+Admin Detection Flow:
+1. On auth state change, checkIsAdmin() called
+2. Queries admin_users table for current user_id
+3. Sets isAdmin state for UI gating
+
+ProtectedRoute: Redirects to /login if no user
+AdminRoute: Redirects to /login if no user, / if not admin, waits for adminStatusChecked
+
+ROUTING (App.tsx)
+-----------------
+Public Routes:
+- /                    -> HomePage
+- /login               -> LoginPage
+- /signup              -> SignupPage
+- /forgot-password     -> ForgotPasswordPage
+- /reset-password      -> ResetPasswordPage
+- /roadmaps            -> RoadmapPage (list all)
+- /roadmaps/fullstack  -> FullStackRoadmapPage (legacy)
+- /roadmaps/:roadmapType -> GenericRoadmapPage (dynamic from DB)
+- /projects/personal-portfolio -> PersonalPortfolioProjectPage
+- /project-ideas       -> ProjectIdeasPage
+
+Protected Routes (require auth):
+- /profile             -> ProfilePage
+
+Admin Routes (require auth + admin):
+- /admin                          -> AdminPage (dashboard)
+- /admin/manage-roadmaps          -> ManageRoadmapsPage
+- /admin/add-roadmap              -> AddNewRoadmapPage
+- /admin/edit-roadmap/:id         -> EditRoadmapPage
+- /admin/manage-nodes/:id         -> ManageNodesPage
+
+ROADMAP SYSTEM
+--------------
+Two roadmap implementations exist:
+
+1. GenericRoadmapPage (Primary, Dynamic from DB)
+   - Fetches roadmap by slug from roadmaps table
+   - Loads sections via roadmap_sections (ordered by position)
+   - Loads resources via learning_resources (ordered by position)
+   - Groups resources by section
+   - Displays intro, required skills, technologies
+   - Progress tracking via user_progress table
+   - YouTube embed player, doc links, progress checkboxes
+   - Expandable sections for resources and progress tracking
+
+2. RoadmapFlow (Interactive Visual, Static Data)
+   - Uses React Flow + Dagre for directed graph layout
+   - Hardcoded initialRoadmapData in RoadmapFlow.tsx
+   - Topics/subtopics with dependencies
+   - Click node -> sidebar with resources
+   - Visual drag/zoom/pan
+
+Admin Management:
+- ManageRoadmapsPage: List all roadmaps, search/filter, toggle publish, delete
+- AddNewRoadmapPage: Full form with slug auto-gen, skills/tags arrays
+- EditRoadmapPage: Pre-filled form for existing roadmap
+- ManageNodesPage: CRUD sections & resources for a roadmap
+  - Add/edit/delete sections
+  - Add/edit/delete resources per section
+  - Drag position ordering
+
+THEME SYSTEM (Everforest)
+-------------------------
+ThemeContext.tsx provides:
+- theme: 'light' | 'dark'
+- toggleTheme(): Switch theme
+- colors: EverforestColors object (24 semantic colors)
+
+CSS Variables (index.css):
+- :root = light theme vars (--bg0, --fg, --red, --green, --blue, etc.)
+- [data-theme="dark"] = dark theme overrides
+- Utility classes: .theme-bg0, .theme-textfg, .theme-btn-blue, etc.
+- Applied via data-theme attribute on <html>
+
+ThemeToggle component:
+- Persists to localStorage
+- Respects system preference on first load
+- Syncs across tabs via storage event
+
+COMPONENT DETAILS
+-----------------
+
+Header.tsx:
+- Desktop + mobile responsive
+- Logo, nav links (Roadmaps, Project Ideas)
+- Conditional Admin Panel link (if isAdmin)
+- Auth state: Welcome + avatar + logout OR Login/Signup buttons
+- ThemeToggle integration
+- Scroll shadow effect
+- Mobile slide-out menu
+
+Footer.tsx:
+- Links, copyright, social icons
+
+HomePage.tsx:
+- Hero with gradient, CTA buttons
+- Feature cards (Roadmaps, Projects, Progress, Community)
+- Stats section
+- Testimonials carousel
+- Newsletter signup
+- Animated entrance
+
+RoadmapPage.tsx:
+- Fetches all published roadmaps from DB
+- Categorizes: roleBasedCategories vs skillBasedCategories
+- Sidebar filters: All, Role-Based, Skill-Based, Beginner, Web, Mobile, DevOps, DB, Security, AI/ML, Game, Blockchain
+- Grid cards with difficulty badges
+- Click -> navigate to /roadmaps/:slug
+
+GenericRoadmapPage.tsx:
+- Param: roadmapType (slug)
+- Loads roadmap + sections + resources in parallel
+- Progress: loads user_progress for this roadmap_type
+- Sections: collapsible, with resource links (YouTube, Docs, MDN, Practice)
+- Progress tracking: checkboxes per topic, calls update_user_topic_progress RPC
+- Auth modal if not logged in
+- YouTube embed player (lazy load on click)
+
+RoadmapFlow.tsx:
+- ReactFlowProvider wrapper
+- useNodesState, useEdgesState
+- Dagre layout (TB, rankdir)
+- Custom RoadmapNode component
+- Static data: 50+ topics/subtopics with dependencies
+- Sidebar panel on node click
+- Fit view on mount
+
+ManageRoadmapsPage.tsx:
+- Fetches all roadmaps + skills count per roadmap
+- Skills count: joins roadmap_sections -> learning_resources count
+- Search by title/category
+- Filter by category dropdown
+- Table: Title, Category, Skills count, Status (Published toggle), Actions (Edit/Delete)
+- Delete: cascades sections -> resources -> roadmap
+- Session refresh on auth errors
+
+ManageNodesPage.tsx:
+- Param: roadmap id
+- Loads roadmap + sections (ordered)
+- ResourcesList sub-component per section (with refreshTrigger)
+- Add section form
+- Add resource form per section (title, URLs, difficulty)
+- Edit resource inline
+- Delete section (cascades resources)
+- Expand/collapse sections
+
+ProfilePage.tsx:
+- Avatar upload to Supabase Storage (avatars bucket)
+- Name editing
+- Progress dashboard: aggregates progress by roadmap_type
+- Joins user_progress -> learning_resources -> roadmap_sections -> roadmaps -> category
+- Progress bars with tooltips
+- Change password (verifies current password via re-auth)
+- Cleanup orphaned progress records RPC
+
+ADMIN PANEL
+-----------
+AdminPage.tsx:
+- Stats cards: Active Roadmaps, Project Ideas
+- Action buttons: Manage Roadmaps, Add New Roadmap, Manage Project Ideas, System Settings
+- Uses getAdminStats() from adminService.ts
+
+adminService.ts:
+- getAdminStats(): Returns { roadmapCount, projectCount }
+- Queries roadmaps table count (with session refresh retry)
+- getUserCount(): Mock (requires service role key server-side)
+- getAllUsers(): Mock
+
+adminManagement.ts (Server-side):
+- makeUserAdmin(email): Uses service role key to find user, insert into admin_users
+- removeAdminStatus(email): Removes from admin_users
+- Must run on backend/server with SUPABASE_SERVICE_ROLE_KEY
+
+SUPABASE CLIENT
+---------------
+supabaseClient.ts:
+- Creates client with VITE_SUPABASE_URL and VITE_SUPABASE_PUBLISHABLE_KEY
+- Throws if env vars missing
+- Exports singleton supabase instance
+
+ENVIRONMENT VARIABLES (.env)
+----------------------------
+VITE_SUPABASE_URL=your_project_url
+VITE_SUPABASE_PUBLISHABLE_KEY=your_anon_key
+# For server-side admin functions:
+SUPABASE_URL=your_project_url
+SUPABASE_SERVICE_ROLE_KEY=your_service_role_key
+
+DEPLOYMENT
+----------
+Build: npm run build (tsc -b && vite build)
+Preview: npm run preview
+Lint: npm run lint
+
+Deploy targets: Vercel, Netlify, or any static host
+- Set environment variables in hosting platform
+- Configure Supabase Auth redirect URLs for production domain
+- Enable RLS policies in Supabase dashboard
+- Run consolidated_schema.sql in Supabase SQL Editor
+
+DEVELOPMENT WORKFLOW
+--------------------
+1. npm install
+2. Copy .env.example to .env and fill values
+3. Run database/consolidated_schema.sql in Supabase
+4. Add admin user via SQL or adminManagement.ts server function
+5. npm run dev
+6. Visit http://localhost:5173
+
+DATABASE CLEANUP NOTES
+----------------------
+The database/ folder previously contained multiple SQL files:
+- consolidated_schema.sql (NEW - single source of truth)
+- cleanup_orphaned_records.sql (merged into consolidated)
+- edit_resources_functionality.sql (merged)
+- fix_supabase_warnings.sql (merged - RLS policies, functions)
+- progress_tracking_fixes.sql (merged - user_progress fixes)
+- README.md (old)
+
+All have been consolidated into consolidated_schema.sql which contains:
+- Complete CREATE TABLE statements with all columns
+- All indexes
+- All RLS policies
+- All functions (update_updated_at_column, update_user_topic_progress,
+  is_current_user_admin, add_admin, remove_admin, cleanup_orphaned)
+- All triggers
+- All GRANT statements
+- Sample data for 5 roadmaps with sections and resources
+
+This single file can recreate the entire production schema from scratch.
+
+KEY PATTERNS & CONVENTIONS
+--------------------------
+1. Supabase queries: Always handle JWT expired errors with session refresh retry
+2. TypeScript: Interfaces for DB rows, 'any' for complex joined data
+3. State: useState for local, useEffect for data fetching
+4. Theme: CSS variables + Tailwind utilities (.theme-bg0, .theme-textfg)
+5. Routing: ProtectedRoute/AdminRoute wrappers in App.tsx
+6. Forms: Controlled components with handleChange
+7. Loading states: Boolean flags + conditional rendering
+8. Error handling: try/catch + user-facing error state
+9. Session refresh pattern: Check error code/message -> refreshSession() -> retry
+10. Admin checks: AuthContext.isAdmin (client) + admin_users table (DB)
+
+PERFORMANCE CONSIDERATIONS
+--------------------------
+- React Flow: useNodesState/useEdgesState, memoized RoadmapNode
+- GenericRoadmapPage: Parallel fetches (roadmap, sections, resources)
+- ProfilePage: Single query for progress, then joins in JS
+- ManageNodesPage: ResourcesList with refreshTrigger to avoid refetch all
+- Images: Supabase Storage with public URLs
+- Tailwind: JIT compilation, purged unused styles
+
+SECURITY
+--------
+- RLS on all tables
+- Admin functions SECURITY DEFINER with search_path = public
+- Service role key ONLY in server-side code (adminManagement.ts)
+- Client only uses anon key
+- Password reset via Supabase Auth (email link)
+- Avatar upload to private bucket with public URL
+
+FUTURE ENHANCEMENTS
+-------------------
+1. Server-side API for admin stats (user count, etc.)
+2. Project ideas CRUD in admin
+3. Roadmap versioning/history
+4. User bookmarks/favorites
+5. Progress analytics/charts
+6. Search across roadmaps
+7. Community features (comments, ratings)
+8. Mobile app (React Native)
+9. Offline support (Service Worker)
+10. Internationalization (i18n)
+
+================================================================================
+END OF DOCUMENTATION
+================================================================================
